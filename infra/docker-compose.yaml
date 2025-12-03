@@ -1,0 +1,36 @@
+# This docker-compose stack deploys your sketches project, and Caddy, a simple reverse proxy
+# Set your domain name in Caddyfile, and deploy this on a server with ports 80 & 443 open
+services:
+  sketches:
+    container_name: sketches
+    image: sketches:latest
+    networks:
+      - caddy_network
+
+  caddy:
+    container_name: caddy
+    image: caddy:2.10-alpine
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+
+      # Certificate storage (IMPORTANT - preserves SSL certs across restarts)
+      - caddy_data:/data # Certificates stored here
+
+      # Config cache (optional but recommended)
+      - caddy_config:/config
+    networks:
+      - caddy_network
+
+volumes:
+  # Persists SSL certificates - DO NOT DELETE
+  caddy_data:
+  # Persists Caddy configuration cache
+  caddy_config:
+
+networks:
+  caddy_network:
+    driver: bridge

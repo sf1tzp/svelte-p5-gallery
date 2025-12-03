@@ -1,0 +1,36 @@
+{
+    # Add your email for Let's Encrypt
+    # email you@cool.com
+}
+
+# Configure caddy to serve your sketches
+sketches.your-website.com {
+    header {
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+    encode gzip zstd
+
+    log {
+        output file /var/log/caddy/sketches.log {
+            roll_size 100mb
+            roll_keep 5
+            roll_keep_for 720h
+        }
+        format json
+    }
+
+    # We're relying on docker-compose name resolution here
+    reverse_proxy sketches:3000 {
+        # Timeouts
+        transport http {
+            dial_timeout 5s
+            response_header_timeout 10s
+        }
+
+        # Pass real client IP
+        header_up X-Real-IP {remote_host}
+    }
+}

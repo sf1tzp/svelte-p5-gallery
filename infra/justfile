@@ -1,0 +1,8 @@
+build:
+    nerdctl build .. -t sketches:latest
+
+up:
+    nerdctl compose -f infra/docker-compose.yaml up -d
+
+down:
+    nerdctl compose -f infra/docker-compose.yaml down
